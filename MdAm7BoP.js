@@ -1697,7 +1697,7 @@ const CT = { js:"application/javascript; charset=utf-8", mjs:"application/javasc
 const blockedKeywords = _c.theBadKeywords;
 const passthroughPatterns = [/education\/\/g(?:@|%40)mez/i];
 const EXTRA = ["w.json","base.json",WC_PATH];
-const LOCAL = ["","index.html","index.xml","tutorials.html","tutorials.xml","sw.js","CNAME","robots.txt","favicon.ico"];
+const LOCAL = ["","index.html","index.xml","tutorials.html","tutorials.xml","MdAm7BoP.js","CNAME","robots.txt","favicon.ico"];
 function decodeHosts(d){ if(!d) return []; return d.split("~").map(t=>t.split("").reverse().join("").split("_").join(".")).filter(h=>h&&h.indexOf(".")>0); }
 let WHOSTS = decodeHosts(STOCK_WJSON.d).map(h=>"wss://"+h+"/api/");
 self.addEventListener("install", () => self.skipWaiting());
