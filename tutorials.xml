@@ -1789,6 +1789,9 @@ try{if(/xml/i.test(document.contentType||"")){document.createElement=function(t)
       I(e);
     }
   };
+  window.addEventListener("message", function(e) {
+    if (e && e.data && e.data.zaka === "open-account") { var btn = document.getElementById("sidebar-account"); if (btn) btn.click(); }
+  });
   document.getElementById("sidebar-a1").onclick = function() {
     var t = E();
     var e = v.get(t);
