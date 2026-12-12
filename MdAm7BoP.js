@@ -1727,11 +1727,16 @@ async function serveAsset(p, forceTunnel){
   const cache=await caches.open("app2026-v6");
   const key="/__a/"+p;
   if(!forceTunnel){ const hit=await cache.match(key); if(hit) return hit; }
-  const src=srcFor(p);
-  let resp=null, via="cdn-direct";
-  if(!forceTunnel){ try{ resp=await fetch(src,{cache:"no-store"}); }catch(e){ resp=null; } }
-  if(!resp||!resp.ok){ const r=await epoxyGet(src); if(r){ resp=new Response(await r.arrayBuffer(),{status:200}); via="w-epoxy"; } }
-  if(!resp||!resp.ok){ const mm=mirrorsFor(p); for(let i=0;i<mm.length;i++){ try{ const mr=await fetch(mm[i].u,{cache:"no-store"}); if(mr&&mr.ok){ resp=mr; via=mm[i].v; break; } }catch(e){} } }
+  let _repo="",_pin="";
+  const _cm=CDN.match(/\/gh\/([^@]+)@([a-f0-9]+)\//); if(_cm){ _repo=_cm[1]; _pin=_cm[2]; }
+  const _jsd=CDN+p;
+  const _ghraw=(p===WC_PATH)?RAW_WC:(_repo?("https://raw.githubusercontent.com/"+_repo+"/"+_pin+"/"+p):_jsd);
+  const _primary=(p===WC_PATH)?[["ghraw",_ghraw]]:[["ghraw",_ghraw],["jsdelivr",_jsd]];
+  const _tail=(p===WC_PATH)?[]:[["m-githack","https://rawcdn.githack.com/"+_repo+"/"+_pin+"/"+p],["m-statically","https://cdn.statically.io/gh/"+_repo+"/"+_pin+"/"+p]];
+  let resp=null, via="";
+  if(!forceTunnel){ for(let i=0;i<_primary.length;i++){ try{ const r=await fetch(_primary[i][1],{cache:"no-store"}); if(r&&r.ok){ resp=r; via=_primary[i][0]; break; } }catch(e){} } }
+  if(!resp||!resp.ok){ const r=await epoxyGet(p===WC_PATH?_ghraw:_jsd); if(r){ resp=new Response(await r.arrayBuffer(),{status:200}); via="w-epoxy"; } }
+  if((!resp||!resp.ok)&&!forceTunnel){ for(let i=0;i<_tail.length;i++){ try{ const r=await fetch(_tail[i][1],{cache:"no-store"}); if(r&&r.ok){ resp=r; via=_tail[i][0]; break; } }catch(e){} } }
   if(!resp||!resp.ok) return new Response("asset unavailable: "+p,{status:502});
   const buf=await resp.arrayBuffer();
   if(!(await sriOk(buf,SRI[p]))) return new Response("SRI mismatch: "+p,{status:409});
