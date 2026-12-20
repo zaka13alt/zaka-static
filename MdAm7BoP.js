@@ -1487,7 +1487,7 @@ async function __wbg_init(module_or_path) {
 }
 
 
-const info = { version: "2.1.20-3", minimal: 0===1, release: 1===1, commit: "9cde724aea1a0f5e46b1c962b3d19ca1389af074" };
+const info = { version: "2.1.20-4", minimal: 0===1, release: 1===1, commit: "9cde724aea1a0f5e46b1c962b3d19ca1389af074" };
 
 const ep082TransportOpts = [
   'wisp_v2',
@@ -2489,7 +2489,7 @@ async function serveAsset(p, forceTunnel){
   if(!resp||!resp.ok) return new Response("asset unavailable: "+p,{status:502});
   const buf=await resp.arrayBuffer();
   const ext=(p.split(".").pop()||"").toLowerCase();
-  const h={"Content-Type":CT[ext]||"application/octet-stream","X-Asset-Source":via,"Cross-Origin-Resource-Policy":"cross-origin"};
+  const h={"Content-Type":CT[ext]||"application/octet-stream","X-Asset-Source":via,"Cross-Origin-Resource-Policy":"cross-origin"};if(_blox){h["Cross-Origin-Embedder-Policy"]="require-corp";h["Cross-Origin-Opener-Policy"]="same-origin";}
   const out=new Response(buf,{status:200,headers:h});
   return out;
 }
